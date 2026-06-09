@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dad Joke Factory — Fresh Puns, Daily Groans</title>
+    <style>
+        :root {
+            --dad-blue: #2c5f8a;
+            --dad-red: #c0392b;
+            --dad-cream: #f5f0e8;
+            --dad-brown: #5d4037;
+            --dad-green: #4a7c59;
+            --dad-yellow: #f0c75e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: var(--dad-cream);
+            background-image:
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(139,109,82,0.05) 10px, rgba(139,109,82,0.05) 20px),
+                repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(44,95,138,0.04) 10px, rgba(44,95,138,0.04) 20px);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .header .tie {
+            font-size: 3rem;
+            display: block;
+            animation: tieWiggle 3s ease-in-out infinite;
+        }
+
+        @keyframes tieWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .header h1 {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            font-size: 2.4rem;
+            color: var(--dad-blue);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+
+        .header .tagline {
+            color: var(--dad-brown);
+            font-style: italic;
+            font-size: 0.95rem;
+            margin-top: 2px;
+        }
+
+        /* Card */
+        .card {
+            background: #fffef9;
+            border: 3px solid var(--dad-brown);
+            border-radius: 4px;
+            padding: 28px;
+            box-shadow: 4px 4px 0 rgba(93,64,55,0.2);
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 6px;
+            background: repeating-linear-gradient(90deg,
+                var(--dad-red) 0px, var(--dad-red) 8px,
+                var(--dad-yellow) 8px, var(--dad-yellow) 16px,
+                var(--dad-green) 16px, var(--dad-green) 24px
+            );
+            border-radius: 1px 1px 0 0;
+        }
+
+        /* Input area */
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            margin-top: 8px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 14px 16px;
+            font-size: 1.1rem;
+            font-family: 'Georgia', serif;
+            border: 2px solid #c4b5a5;
+            border-radius: 4px;
+            background: #fffef9;
+            color: var(--dad-brown);
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--dad-blue);
+        }
+
+        .input-group input::placeholder {
+            color: #b8a898;
+            font-style: italic;
+        }
+
+        .btn-generate {
+            padding: 14px 20px;
+            background: var(--dad-blue);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            background: #1e4d70;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(44,95,138,0.3);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Suggestion chips */
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .chip {
+            padding: 6px 14px;
+            background: rgba(44,95,138,0.08);
+            border: 1px solid rgba(44,95,138,0.2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--dad-blue);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .chip:hover {
+            background: var(--dad-blue);
+            color: #fff;
+            border-color: var(--dad-blue);
+        }
+
+        /* Loading */
+        .loading-area {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .loading-area.visible { display: block; }
+
+        .dad-loading {
+            font-size: 2.5rem;
+            animation: dadWalk 0.6s steps(4) infinite;
+        }
+
+        @keyframes dadWalk {
+            0% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            100% { transform: translateX(-8px); }
+        }
+
+        .loading-text {
+            color: #8b7b6b;
+            font-style: italic;
+            margin-top: 4px;
+        }
+
+        /* Joke result */
+        .joke-result {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .joke-result.visible { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .joke-bubble {
+            background: #fdf8f0;
+            border: 2px solid #d4c5b2;
+            border-radius: 8px;
+            padding: 20px 22px;
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .joke-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 30px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 12px solid #d4c5b2;
+        }
+
+        .joke-text {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #3e3028;
+        }
+
+        .joke-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border: 1px solid #c4b5a5;
+            border-radius: 4px;
+            background: #fffef9;
+            color: var(--dad-brown);
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            font-size: 0.9rem;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-action:hover { background: #f0ebe0; }
+
+        .btn-action.groaned {
+            background: var(--dad-red);
+            color: #fff;
+            border-color: var(--dad-red);
+        }
+
+        .groan-count {
+            font-size: 0.8rem;
+            color: #8b7b6b;
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Error */
+        .error-area {
+            display: none;
+            padding: 12px 16px;
+            background: rgba(192,57,43,0.08);
+            border: 1px solid var(--dad-red);
+            border-radius: 4px;
+            color: var(--dad-red);
+            font-size: 0.9rem;
+            margin-top: 12px;
+            font-style: italic;
+        }
+        .error-area.visible { display: block; }
+
+        /* History */
+        .history-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px dashed #c4b5a5;
+        }
+
+        .history-section h3 {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            color: var(--dad-brown);
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .history-item {
+            padding: 10px 14px;
+            background: #fdf8f0;
+            border-left: 3px solid var(--dad-yellow);
+            margin-bottom: 6px;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .history-item:hover { background: #f5ede0; }
+
+        .history-topic {
+            font-weight: 700;
+            color: var(--dad-blue);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .history-joke {
+            color: #5d4e3f;
+            font-size: 0.9rem;
+            margin-top: 2px;
+            font-style: italic;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 16px;
+            font-size: 0.8rem;
+            color: #8b7b6b;
+        }
+
+        .stats-bar span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.8rem; }
+            .card { padding: 18px; }
+            .input-group { flex-direction: column; }
+            .btn-generate { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="tie">👔</span>
+            <h1>Dad Joke Factory</h1>
+            <p class="tagline">Fresh Puns. Daily Groans. Since 1983.</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <input type="text" id="topic-input" placeholder='Enter a word... "toaster", "gravity", "cheese"...' maxlength="50" autofocus>
+                <button class="btn-generate" id="btn-generate">🔨 MAKE JOKE</button>
+            </div>
+
+            <div class="suggestions" id="suggestions">
+                <span class="chip">pizza</span>
+                <span class="chip">WiFi</span>
+                <span class="chip">procrastination</span>
+                <span class="chip">socks</span>
+                <span class="chip">gym</span>
+                <span class="chip">coffee</span>
+                <span class="chip">math</span>
+                <span class="chip">laundry</span>
+            </div>
+
+            <!-- Loading -->
+            <div class="loading-area" id="loading-area">
+                <div class="dad-loading">🚶‍♂️</div>
+                <p class="loading-text">Dad's thinking of a pun...</p>
+            </div>
+
+            <!-- Joke Result -->
+            <div class="joke-result" id="joke-result">
+                <div class="joke-bubble">
+                    <div class="joke-text" id="joke-text"></div>
+                </div>
+                <div class="joke-actions">
+                    <button class="btn-action" id="btn-groan">😤 Groan</button>
+                    <button class="btn-action" id="btn-copy">📋 Copy</button>
+                    <div class="groan-count">
+                        <span>😤</span> <span id="groan-total">0</span> groans today
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error -->
+            <div class="error-area" id="error-area"></div>
+        </div>
+
+        <!-- History -->
+        <div class="history-section" id="history-section" style="display:none;">
+            <h3>📜 Joke Ledger</h3>
+            <div id="history-list"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <span>🔨 <span id="stat-total">0</span> jokes forged</span>
+            <span>😤 <span id="stat-groans">0</span> groans inflicted</span>
+        </div>
+    </div>
+
+    <script>
+        const topicInput = document.getElementById('topic-input');
+        const btnGenerate = document.getElementById('btn-generate');
+        const loadingArea = document.getElementById('loading-area');
+        const jokeResult = document.getElementById('joke-result');
+        const jokeText = document.getElementById('joke-text');
+        const errorArea = document.getElementById('error-area');
+        const btnGroan = document.getElementById('btn-groan');
+        const btnCopy = document.getElementById('btn-copy');
+        const groanTotal = document.getElementById('groan-total');
+        const statTotal = document.getElementById('stat-total');
+        const statGroans = document.getElementById('stat-groans');
+        const historySection = document.getElementById('history-section');
+        const historyList = document.getElementById('history-list');
+
+        let currentJoke = '';
+        let hasGroaned = false;
+        let jokeHistory = JSON.parse(localStorage.getItem('dadJokeHistory') || '[]');
+        let stats = JSON.parse(localStorage.getItem('dadJokeStats') || '{"jokes":0,"groans":0}');
+
+        function updateStats() {
+            statTotal.textContent = stats.jokes;
+            statGroans.textContent = stats.groans;
+            groanTotal.textContent = stats.groans;
+        }
+
+        function renderHistory() {
+            if (jokeHistory.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+            historySection.style.display = 'block';
+            historyList.innerHTML = jokeHistory.slice(0, 15).map((item, i) => `
+                <div class="history-item" onclick="loadHistoryJoke(${i})">
+                    <div class="history-topic">${escapeHtml(item.topic)}</div>
+                    <div class="history-joke">${escapeHtml(item.joke.substring(0, 100))}${item.joke.length > 100 ? '...' : ''}</div>
+                </div>
+            `).join('');
+        }
+
+        function loadHistoryJoke(index) {
+            const item = jokeHistory[index];
+            jokeText.textContent = item.joke;
+            currentJoke = item.joke;
+            hasGroaned = false;
+            btnGroan.classList.remove('groaned');
+            btnGroan.innerHTML = '😤 Groan';
+            hideAll();
+            jokeResult.classList.add('visible');
+            jokeResult.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function hideAll() {
+            loadingArea.classList.remove('visible');
+            jokeResult.classList.remove('visible');
+            errorArea.classList.remove('visible');
+        }
+
+        // Generate joke
+        async function generateJoke(topic) {
+            if (!topic.trim()) return;
+
+            hideAll();
+            loadingArea.classList.add('visible');
+            btnGenerate.disabled = true;
+            topicInput.disabled = true;
+
+            try {
+                const res = await fetch('/joke', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: topic.trim() }),
+                });
+                const data = await res.json();
+
+                loadingArea.classList.remove('visible');
+                btnGenerate.disabled = false;
+                topicInput.disabled = false;
+
+                if (!res.ok) {
+                    showError(data.error || 'Joke machine jammed!');
+                    return;
+                }
+
+                jokeText.textContent = data.joke;
+                currentJoke = data.joke;
+                hasGroaned = false;
+                btnGroan.classList.remove('groaned');
+                btnGroan.innerHTML = '😤 Groan';
+                jokeResult.classList.add('visible');
+                jokeResult.scrollIntoView({ behavior: 'smooth' });
+
+                // Save to history
+                jokeHistory.unshift({ topic: topic.trim(), joke: data.joke, time: Date.now() });
+                if (jokeHistory.length > 50) jokeHistory = jokeHistory.slice(0, 50);
+                localStorage.setItem('dadJokeHistory', JSON.stringify(jokeHistory));
+
+                // Stats
+                stats.jokes++;
+                localStorage.setItem('dadJokeStats', JSON.stringify(stats));
+                updateStats();
+                renderHistory();
+
+            } catch (err) {
+                loadingArea.classList.remove('visible');
+                btnGenerate.disabled = false;
+                topicInput.disabled = false;
+                showError('Network error — is the server running?');
+            }
+        }
+
+        function showError(msg) {
+            errorArea.textContent = '🤦 ' + msg;
+            errorArea.classList.add('visible');
+        }
+
+        // Event listeners
+        btnGenerate.addEventListener('click', () => generateJoke(topicInput.value));
+        topicInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') generateJoke(topicInput.value);
+        });
+
+        // Suggestion chips
+        document.getElementById('suggestions').addEventListener('click', e => {
+            if (e.target.classList.contains('chip')) {
+                topicInput.value = e.target.textContent;
+                generateJoke(e.target.textContent);
+            }
+        });
+
+        // Groan button
+        btnGroan.addEventListener('click', () => {
+            if (hasGroaned) return;
+            hasGroaned = true;
+            btnGroan.classList.add('groaned');
+            btnGroan.innerHTML = '😤 Groaned!';
+            stats.groans++;
+            localStorage.setItem('dadJokeStats', JSON.stringify(stats));
+            updateStats();
+        });
+
+        // Copy button
+        btnCopy.addEventListener('click', () => {
+            navigator.clipboard.writeText(currentJoke).then(() => {
+                btnCopy.innerHTML = '✅ Copied!';
+                setTimeout(() => { btnCopy.innerHTML = '📋 Copy'; }, 2000);
+            });
+        });
+
+        // Init
+        updateStats();
+        renderHistory();
+        topicInput.focus();
+    </script>
+</body>
+</html>
